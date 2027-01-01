@@ -5,6 +5,7 @@ import bodyA from '../assets/fighter-a-body.png.asset.json';
 import weaponA from '../assets/fighter-a-weapon.png.asset.json';
 import bodyB from '../assets/fighter-b-body.png.asset.json';
 import weaponB from '../assets/fighter-b-weapon.png.asset.json';
+import cageArena from '../assets/cage-arena.webp.asset.json';
 
 type Side = 'a' | 'b';
 type Zone = 'head' | 'chest' | 'belt' | 'legs';
@@ -93,8 +94,8 @@ function BattleDemo() {
     timers.current.push(
       setTimeout(() => {
         if (after.b > 0) strike('b', randomZones(1)[0] ?? 'chest', myGuard, after);
-        timers.current.push(setTimeout(() => setBusy(false), 1100));
-      }, 1500),
+        timers.current.push(setTimeout(() => setBusy(false), 1700));
+      }, 2000),
     );
   }
   function toggleGuard(zone: Zone) {
@@ -128,7 +129,7 @@ function BattleDemo() {
             <div className="fighter-breath">
               <div className="fighter-rig">
                 <div className="fighter-parts" role="img" aria-label={f.alt}>
-                  {['head', 'torso', 'arm-left', 'arm-right', 'legs'].map((part) => (
+                  {['head', 'torso', 'arm-left', 'arm-right', 'leg-left', 'leg-right'].map((part) => (
                     <img key={part} src={f.body} alt="" width={140} height={280} className={`body-part part-${part}`} />
                   ))}
                 </div>
@@ -160,14 +161,9 @@ function BattleDemo() {
           <p>Zərbə yerini və 2 müdafiə yerini seç, silahın özü vursun və qorusun.</p>
         </section>
         <section className="arena-panel">
-          <div className="cage-stage" role="group" aria-label="Qəfəsdə 1-ə-1 döyüş">
+          <div className="cage-stage" role="group" aria-label="Qəfəsdə 1-ə-1 döyüş" style={{ '--cage': `url(${cageArena.url})` } as CSSProperties}>
             <div className="cage-title"><span />1 VS 1<span /></div>
-            <div className="cage-back" aria-hidden="true" />
-            <div className="cage-floor" aria-hidden="true" />
             <div className="arena">{figure('a')}{figure('b')}</div>
-            <div className="cage-front" aria-hidden="true" />
-            <div className="cage-post cage-post-left" aria-hidden="true" />
-            <div className="cage-post cage-post-right" aria-hidden="true" />
           </div>
           <div className="arena-status" role="status">
             {hp.b <= 0 ? 'Qələbə! Vampir məğlub oldu.' : hp.a <= 0 ? 'Məğlub oldun.' : (log[0]?.text ?? 'Yerləri seç və zərbə vur.')}
