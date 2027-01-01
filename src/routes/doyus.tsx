@@ -1,23 +1,36 @@
 import { createFileRoute, useHydrated } from '@tanstack/react-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Swords, RotateCcw, Shield } from 'lucide-react';
-import hero from '../assets/fighter-zumrud.asset.json';
-import rival from '../assets/fighter-rival.asset.json';
+import bodyA from '../assets/fighter-a-body.png.asset.json';
+import weaponA from '../assets/fighter-a-weapon.png.asset.json';
+import bodyB from '../assets/fighter-b-body.png.asset.json';
+import weaponB from '../assets/fighter-b-weapon.png.asset.json';
 
 type Side = 'a' | 'b';
-type Fx = { id: number; attacker: Side; kind: 'hit' | 'crit' | 'dodge'; dmg: number };
+type Zone = 'head' | 'chest' | 'belt' | 'legs';
+type Kind = 'hit' | 'crit' | 'dodge' | 'block';
+type Fx = { id: number; attacker: Side; zone: Zone; kind: Kind; dmg: number };
 type Hp = { a: number; b: number };
 const MAX_HP = 1200;
+const GUARD_COUNT = 2;
+const ZONE_ORDER: Zone[] = ['head', 'chest', 'belt', 'legs'];
+// y: height of the zone on the figure; hit/wind/parry: weapon angles for that zone.
+const ZONES: Record<Zone, { label: string; y: number; hit: number; wind: number; parry: number }> = {
+  head: { label: 'Baş', y: 9, hit: -90, wind: -150, parry: -110 },
+  chest: { label: 'Sinə', y: 31, hit: -58, wind: -125, parry: -80 },
+  belt: { label: 'Bel', y: 46, hit: -42, wind: -110, parry: -45 },
+  legs: { label: 'Ayaq', y: 72, hit: -10, wind: -85, parry: 0 },
+};
 const fighters = {
-  a: { name: 'Admin', img: hero.url, alt: 'Zümrüd dəstli döyüşçü' },
-  b: { name: 'Vampir', img: rival.url, alt: 'Qırmızı dəstli rəqib vampir' },
+  a: { name: 'Admin', body: bodyA.url, weapon: weaponA.url, alt: 'Zümrüd dəstli döyüşçü' },
+  b: { name: 'Vampir', body: bodyB.url, weapon: weaponB.url, alt: 'Qırmızı dəstli rəqib vampir' },
 };
 
 export const Route = createFileRoute('/doyus')({
   head: () => ({
     meta: [
       { title: 'Canlı döyüş səhnəsi · CLAN.AZ' },
-      { name: 'description', content: 'CLAN.AZ döyüş raundlarının hərəkətli görünüşünün sınağı: zərbə, kritik və yayınma.' },
+      { name: 'description', content: 'CLAN.AZ döyüş raundlarının hərəkətli görünüşünün sınağı: 4 zərbə yeri, 2 müdafiə, silahla zərbə və blok.' },
       { property: 'og:title', content: 'Canlı döyüş səhnəsi · CLAN.AZ' },
       { property: 'og:description', content: 'Döyüş raundlarının hərəkətli sınaq görünüşü.' },
       { property: 'og:type', content: 'website' },
@@ -28,12 +41,20 @@ export const Route = createFileRoute('/doyus')({
 });
 
 function describe(fx: Fx) {
+  const zone = ZONES[fx.zone].label;
+  const crit = fx.kind === 'crit' ? 'Kritik! ' : '';
   if (fx.attacker === 'a') {
-    if (fx.kind === 'dodge') return 'Vampir zərbəndən yayındı.';
-    return `${fx.kind === 'crit' ? 'Kritik! ' : ''}Sən Vampirə ${fx.dmg} zərbə vurdun.`;
+    if (fx.kind === 'block') return `${zone} — Vampir silahı ilə blokladı.`;
+    if (fx.kind === 'dodge') return `${zone} — Vampir yayındı.`;
+    return `${zone} — ${crit}sən ${fx.dmg} zərbə vurdun.`;
   }
-  if (fx.kind === 'dodge') return 'Sən zərbədən yayındın.';
-  return `${fx.kind === 'crit' ? 'Kritik! ' : ''}Vampir sənə ${fx.dmg} zərbə vurdu.`;
+  if (fx.kind === 'block') return `${zone} — sən silahınla blokladın.`;
+  if (fx.kind === 'dodge') return `${zone} — sən yayındın.`;
+  return `${zone} — ${crit}Vampir sənə ${fx.dmg} zərbə vurdu.`;
+}
+
+function randomZones(count: number): Zone[] {
+  return [...ZONE_ORDER].sort(() => Math.random() - 0.5).slice(0, count);
 }
 
 function BattleDemo() {
@@ -41,36 +62,43 @@ function BattleDemo() {
   const [hp, setHp] = useState<Hp>({ a: MAX_HP, b: MAX_HP });
   const [fx, setFx] = useState<Fx | null>(null);
   const [busy, setBusy] = useState(false);
+  const [aim, setAim] = useState<Zone>('head');
+  const [guard, setGuard] = useState<Zone[]>(['head', 'chest']);
   const [log, setLog] = useState<{ id: number; text: string }[]>([]);
   const counter = useRef(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const over = hp.a <= 0 || hp.b <= 0;
+  const ready = guard.length === GUARD_COUNT;
 
   // Demonstration only: random outcome, the live battle formula is not touched.
-  function strike(attacker: Side, current: Hp): Hp {
+  function strike(attacker: Side, zone: Zone, guarded: Zone[], current: Hp): Hp {
     const roll = Math.random();
     const base = 90 + Math.floor(Math.random() * 90);
-    const kind = roll < 0.15 ? 'dodge' : roll < 0.3 ? 'crit' : 'hit';
-    const dmg = kind === 'dodge' ? 0 : kind === 'crit' ? base * 2 : base;
+    const kind: Kind = guarded.includes(zone) ? 'block' : roll < 0.1 ? 'dodge' : roll < 0.25 ? 'crit' : 'hit';
+    const dmg = kind === 'crit' ? base * 2 : kind === 'hit' ? base : 0;
     const target: Side = attacker === 'a' ? 'b' : 'a';
     const next = { ...current, [target]: Math.max(0, current[target] - dmg) };
-    const event: Fx = { id: ++counter.current, attacker, kind, dmg };
+    const event: Fx = { id: ++counter.current, attacker, zone, kind, dmg };
     setFx(event);
     setHp(next);
     setLog((l) => [{ id: event.id, text: describe(event) }, ...l].slice(0, 6));
     return next;
   }
   function attack() {
-    if (busy || over) return;
+    if (busy || over || !ready) return;
     setBusy(true);
-    const after = strike('a', hp);
+    const myGuard = guard;
+    const after = strike('a', aim, randomZones(GUARD_COUNT), hp);
     timers.current.push(
       setTimeout(() => {
-        if (after.b > 0) strike('b', after);
-        timers.current.push(setTimeout(() => setBusy(false), 800));
-      }, 1100),
+        if (after.b > 0) strike('b', randomZones(1)[0] ?? 'chest', myGuard, after);
+        timers.current.push(setTimeout(() => setBusy(false), 1100));
+      }, 1500),
     );
+  }
+  function toggleGuard(zone: Zone) {
+    setGuard((g) => (g.includes(zone) ? g.filter((z) => z !== zone) : g.length < GUARD_COUNT ? [...g, zone] : g));
   }
   function reset() {
     timers.current.forEach(clearTimeout);
@@ -84,7 +112,10 @@ function BattleDemo() {
     const f = fighters[side];
     const attacking = fx?.attacker === side;
     const targeted = fx !== null && fx.attacker !== side;
-    const motion = attacking ? 'lunge' : targeted ? (fx.kind === 'dodge' ? 'evade' : 'struck') : '';
+    const motion = attacking ? 'lunge' : targeted ? (fx.kind === 'dodge' ? 'evade' : fx.kind === 'block' ? 'guard' : 'struck') : '';
+    const weaponMotion = attacking ? 'swing' : targeted && fx.kind === 'block' ? 'parry' : '';
+    const z = fx ? ZONES[fx.zone] : ZONES.chest;
+    const vars = { '--zy': `${z.y}%`, '--hit': `${z.hit}deg`, '--wind': `${z.wind}deg`, '--parry': `${z.parry}deg` } as CSSProperties;
     return (
       <div className={`fighter fighter-${side}`}>
         <div className="fighter-name">{f.name}</div>
@@ -92,14 +123,19 @@ function BattleDemo() {
           <span style={{ width: `${(hp[side] / MAX_HP) * 100}%` }} />
         </div>
         <div className="hp-text">{hp[side]} / {MAX_HP}</div>
-        <div className="fighter-body">
-          <div key={fx?.id ?? 0} className={`fighter-figure ${motion}`}>
-            <img src={f.img} alt={f.alt} width={140} height={280} />
+        <div className="fighter-body" style={vars}>
+          <div key={fx?.id ?? 0} className={`fighter-figure ${motion}`} data-motion={motion}>
+            <div className="fighter-breath">
+              <div className="fighter-rig">
+                <img src={f.body} alt={f.alt} width={140} height={280} />
+                <img src={f.weapon} alt="" width={140} height={280} className={`fighter-weapon ${weaponMotion}`} data-motion={weaponMotion} />
+              </div>
+            </div>
           </div>
-          {targeted && fx.kind !== 'dodge' && <span key={`s${fx.id}`} className="slash" />}
+          {targeted && fx.kind !== 'dodge' && <span key={`s${fx.id}`} className={`impact ${fx.kind}`} />}
           {targeted && (
             <span key={`t${fx.id}`} className={`float-text ${fx.kind}`}>
-              {fx.kind === 'dodge' ? 'YAYINDI' : fx.kind === 'crit' ? `KRİT! -${fx.dmg}` : `-${fx.dmg}`}
+              {fx.kind === 'dodge' ? 'YAYINDI' : fx.kind === 'block' ? 'BLOK!' : fx.kind === 'crit' ? `KRİT! -${fx.dmg}` : `-${fx.dmg}`}
             </span>
           )}
         </div>
@@ -117,17 +153,33 @@ function BattleDemo() {
         <section className="intro">
           <div className="eyebrow"><span /> DÖYÜŞ MEYDANI</div>
           <h1>Canlı döyüş</h1>
-          <p>Raund yazısı əvəzinə hərəkətli zərbə, kritik və yayınma.</p>
+          <p>Zərbə yerini və 2 müdafiə yerini seç, silahın özü vursun və qorusun.</p>
         </section>
         <section className="arena-panel">
           <div className="arena">{figure('a')}{figure('b')}</div>
           <div className="arena-status" role="status">
-            {hp.b <= 0 ? 'Qələbə! Vampir məğlub oldu.' : hp.a <= 0 ? 'Məğlub oldun.' : (log[0]?.text ?? 'Zərbə vur və raundu izlə.')}
+            {hp.b <= 0 ? 'Qələbə! Vampir məğlub oldu.' : hp.a <= 0 ? 'Məğlub oldun.' : (log[0]?.text ?? 'Yerləri seç və zərbə vur.')}
+          </div>
+          <div className="zone-pick" role="group" aria-label="Zərbə yeri">
+            <b>Zərbə yeri</b>
+            <div>
+              {ZONE_ORDER.map((z) => (
+                <button key={z} type="button" className="zone-chip attack" aria-pressed={aim === z} disabled={busy} onClick={() => setAim(z)}>{ZONES[z].label}</button>
+              ))}
+            </div>
+          </div>
+          <div className="zone-pick" role="group" aria-label="Müdafiə yerləri">
+            <b>Müdafiə ({guard.length}/{GUARD_COUNT})</b>
+            <div>
+              {ZONE_ORDER.map((z) => (
+                <button key={z} type="button" className="zone-chip defend" aria-pressed={guard.includes(z)} disabled={busy} onClick={() => toggleGuard(z)}>{ZONES[z].label}</button>
+              ))}
+            </div>
           </div>
           {over ? (
             <button className="spin-button" onClick={reset}><RotateCcw size={18} />YENİDƏN BAŞLA</button>
           ) : (
-            <button className="spin-button" disabled={busy || !hydrated} onClick={attack}><Swords size={18} />{busy ? 'RAUND GEDİR…' : 'ZƏRBƏ VUR'}</button>
+            <button className="spin-button" disabled={busy || !hydrated || !ready} onClick={attack}><Swords size={18} />{busy ? 'RAUND GEDİR…' : ready ? 'ZƏRBƏ VUR' : '2 MÜDAFİƏ YERİ SEÇ'}</button>
           )}
           <ol className="round-log" aria-label="Son raundlar">
             {log.slice(1).map((l) => <li key={l.id}>{l.text}</li>)}
