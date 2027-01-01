@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Preview architecture
+- Keep the fortune-wheel preview isolated from the external CLAN.AZ production server; visual demonstrations must not mutate production balances or award items.
