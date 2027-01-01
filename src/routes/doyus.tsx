@@ -127,7 +127,11 @@ function BattleDemo() {
           <div key={fx?.id ?? 0} className={`fighter-figure ${motion}`} data-motion={motion}>
             <div className="fighter-breath">
               <div className="fighter-rig">
-                <img src={f.body} alt={f.alt} width={140} height={280} />
+                <div className="fighter-parts" role="img" aria-label={f.alt}>
+                  {['head', 'torso', 'arm-left', 'arm-right', 'legs'].map((part) => (
+                    <img key={part} src={f.body} alt="" width={140} height={280} className={`body-part part-${part}`} />
+                  ))}
+                </div>
                 <img src={f.weapon} alt="" width={140} height={280} className={`fighter-weapon ${weaponMotion}`} data-motion={weaponMotion} />
               </div>
             </div>
@@ -156,7 +160,15 @@ function BattleDemo() {
           <p>Zərbə yerini və 2 müdafiə yerini seç, silahın özü vursun və qorusun.</p>
         </section>
         <section className="arena-panel">
-          <div className="arena">{figure('a')}{figure('b')}</div>
+          <div className="cage-stage" role="group" aria-label="Qəfəsdə 1-ə-1 döyüş">
+            <div className="cage-title"><span />1 VS 1<span /></div>
+            <div className="cage-back" aria-hidden="true" />
+            <div className="cage-floor" aria-hidden="true" />
+            <div className="arena">{figure('a')}{figure('b')}</div>
+            <div className="cage-front" aria-hidden="true" />
+            <div className="cage-post cage-post-left" aria-hidden="true" />
+            <div className="cage-post cage-post-right" aria-hidden="true" />
+          </div>
           <div className="arena-status" role="status">
             {hp.b <= 0 ? 'Qələbə! Vampir məğlub oldu.' : hp.a <= 0 ? 'Məğlub oldun.' : (log[0]?.text ?? 'Yerləri seç və zərbə vur.')}
           </div>
