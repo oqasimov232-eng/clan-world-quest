@@ -184,7 +184,7 @@ body{margin:0}button,a{-webkit-tap-highlight-color:transparent}button{cursor:poi
 .cage-front{position:absolute;bottom:10px;left:12px;right:12px;height:43px;z-index:5;pointer-events:none;border-bottom:3px solid var(--gold-dark);border-radius:0 0 25px 25px;background:repeating-linear-gradient(48deg,transparent 0 13px,color-mix(in oklch,var(--muted-foreground) 50%,transparent) 13px 14px,transparent 14px 27px),repeating-linear-gradient(-48deg,transparent 0 13px,color-mix(in oklch,var(--muted-foreground) 50%,transparent) 13px 14px,transparent 14px 27px)}
 .cage-post{position:absolute;top:45px;bottom:18px;width:9px;border:1px solid var(--gold-dark);background:linear-gradient(90deg,var(--ink),var(--border),var(--ink));z-index:5;pointer-events:none}.cage-post-left{left:10px}.cage-post-right{right:10px}
 .cage-stage .arena{max-width:450px;gap:0;background:none}.cage-stage .fighter{min-width:0}.cage-stage .fighter-rig{width:min(100%,125px)}.cage-stage .fighter-name{font-size:12px}.cage-stage .hp-bar{max-width:115px}.cage-stage .fighter-body{margin-top:14px}.cage-stage .fighter-body::after{content:'';position:absolute;bottom:1%;left:22%;right:22%;height:11px;border-radius:50%;background:var(--ink);opacity:.8;z-index:-1}.cage-stage .float-text{font-size:16px}.cage-stage .float-text.crit{font-size:18px}
-.fighter-parts{position:absolute;inset:0}.body-part{transform-origin:50% 55%;animation:part-settle 2.8s ease-in-out infinite}.part-head{clip-path:inset(0 0 78% 0);transform-origin:50% 22%;animation-name:part-head}.part-torso{clip-path:inset(22% 22% 42% 27%)}.part-arm-left{clip-path:inset(22% 73% 42% 0);transform-origin:27% 24%;animation-name:part-arm}.part-arm-right{clip-path:inset(22% 0 42% 78%);transform-origin:78% 24%;animation-name:part-arm;animation-delay:-1.4s}.part-legs{clip-path:inset(58% 0 0 0);transform-origin:50% 58%;animation-name:part-step}
+.fighter-parts{position:absolute;inset:0}.body-part{transform-origin:50% 55%;animation:part-settle 2.8s ease-in-out infinite}.part-head{clip-path:inset(0 0 78% 0);transform-origin:50% 22%;animation-name:part-head}.part-torso{clip-path:inset(20% 20% 40% 25%)}.part-arm-left{clip-path:inset(20% 72% 40% 0);transform-origin:27% 24%;animation-name:part-arm}.part-arm-right{clip-path:inset(20% 0 40% 77%);transform-origin:78% 24%;animation-name:part-arm;animation-delay:-1.4s}.part-legs{clip-path:inset(58% 0 0 0);transform-origin:50% 58%;animation-name:part-step}
 .lunge .part-arm-left,.lunge .part-arm-right{animation:part-attack .95s ease-in-out}.lunge .part-legs{animation:part-footwork .95s ease-in-out}.lunge .part-head{animation:part-nod .95s ease-in-out}.guard .part-arm-left,.guard .part-arm-right{animation:part-brace 1s ease-out}.struck .part-head{animation:part-recoil .8s ease-out .3s}
 @keyframes part-settle{0%,100%{transform:translateY(0)}50%{transform:translateY(-.6px)}}
 @keyframes part-head{0%,100%{transform:rotate(-.5deg)}50%{transform:rotate(1deg) translateY(-.5px)}}
@@ -208,12 +208,12 @@ body{margin:0}button,a{-webkit-tap-highlight-color:transparent}button{cursor:poi
 .cage-stage .lunge .part-arm-left{animation:cage-arm-strike .95s cubic-bezier(.3,.7,.3,1) .5s both}.cage-stage .lunge .part-arm-right{animation:cage-arm-balance .95s cubic-bezier(.3,.7,.3,1) .5s both}.cage-stage .lunge .part-head{animation:cage-head-aim .95s cubic-bezier(.3,.7,.3,1) .5s both}
 .cage-stage .lunge .part-leg-left{animation:part-stride 1.5s linear}.cage-stage .lunge .part-leg-right{animation:part-stride-b 1.5s linear}
 .cage-stage .fighter-figure.struck,.cage-stage .fighter-figure.guard,.cage-stage .impact,.cage-stage .float-text{animation-delay:.92s}.cage-stage .fighter-figure.evade,.cage-stage .struck .part-head{animation-delay:.8s}.cage-stage .fighter-weapon.parry{animation-delay:.65s}
-@keyframes fight-walk{0%,100%{transform:translate(0,0)}8%{transform:translate(calc(var(--dir)*8%),-5px) rotate(calc(var(--dir)*3deg))}16%{transform:translate(calc(var(--dir)*16%),0) rotate(calc(var(--dir)*-2deg))}24%{transform:translate(calc(var(--dir)*25%),-5px) rotate(calc(var(--dir)*3deg))}32%{transform:translate(calc(var(--dir)*33%),0) rotate(calc(var(--dir)*-2deg))}44%{transform:translate(calc(var(--dir)*37%),2px) scale(.97,1.02) rotate(calc(var(--dir)*-4deg))}60%,72%{transform:translate(calc(var(--dir)*50%),-6px) scale(1.04,.98) rotate(calc(var(--dir)*8deg))}80%{transform:translate(calc(var(--dir)*34%),-4px)}88%{transform:translate(calc(var(--dir)*20%),0)}94%{transform:translate(calc(var(--dir)*9%),-3px)}}
+@keyframes fight-walk{0%,100%{transform:translate(0,0)}8%{transform:translate(calc(var(--dir)*8%),-5px) rotate(calc(var(--dir)*3deg))}16%{transform:translate(calc(var(--dir)*16%),0) rotate(calc(var(--dir)*-2deg))}24%{transform:translate(calc(var(--dir)*25%),-10px) rotate(calc(var(--dir)*3deg))}32%{transform:translate(calc(var(--dir)*33%),-7px) rotate(calc(var(--dir)*-2deg))}44%{transform:translate(calc(var(--dir)*37%),-4px) scale(.97,1.02) rotate(calc(var(--dir)*-4deg))}60%,72%{transform:translate(calc(var(--dir)*50%),-6px) scale(1.04,.98) rotate(calc(var(--dir)*8deg))}80%{transform:translate(calc(var(--dir)*34%),8px) rotate(calc(var(--dir)*-3deg))}88%{transform:translate(calc(var(--dir)*20%),10px) rotate(calc(var(--dir)*-2deg))}94%{transform:translate(calc(var(--dir)*9%),4px)}}
 @keyframes part-stride{0%,16%,32%,88%,100%{transform:none}8%,24%{transform:rotate(9deg) translateY(-3%)}44%{transform:rotate(-4deg)}60%,72%{transform:rotate(7deg)}80%,94%{transform:rotate(-8deg) translateY(-2%)}}
 @keyframes part-stride-b{0%,8%,24%,80%,94%,100%{transform:none}16%,32%{transform:rotate(9deg) translateY(-3%)}44%,72%{transform:rotate(-5deg)}88%{transform:rotate(-8deg) translateY(-2%)}}
-.cage-stage .fighter-body{--arm-hit:-48deg;--reach-x:22%;--reach-y:-5%;--recoil:-7deg}
-.cage-stage .fighter-body[data-zone=head]{--arm-hit:-65deg;--reach-x:27%;--reach-y:-12%;--recoil:-11deg}
-.cage-stage .fighter-body[data-zone=belt]{--arm-hit:-36deg;--reach-x:17%;--reach-y:0%;--recoil:-5deg}
+.cage-stage .fighter-body{--arm-hit:-36deg;--reach-x:22%;--reach-y:-5%;--recoil:-7deg}
+.cage-stage .fighter-body[data-zone=head]{--arm-hit:-48deg;--reach-x:27%;--reach-y:-12%;--recoil:-11deg}
+.cage-stage .fighter-body[data-zone=belt]{--arm-hit:-30deg;--reach-x:17%;--reach-y:0%;--recoil:-5deg}
 .cage-stage .fighter-body[data-zone=legs]{--arm-hit:-25deg;--reach-x:12%;--reach-y:4%;--recoil:7deg}
 .cage-stage .part-head{animation:cage-head-look 4.2s ease-in-out infinite}
 .cage-stage .part-arm-left{animation:cage-arm-ready 2.8s ease-in-out infinite}
@@ -229,7 +229,7 @@ body{margin:0}button,a{-webkit-tap-highlight-color:transparent}button{cursor:poi
 @keyframes cage-arm-ready{0%,100%{transform:rotate(7deg)}50%{transform:rotate(10deg)}}
 @keyframes cage-arm-ready-b{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(-10deg)}}
 @keyframes cage-arm-strike{0%,100%{transform:rotate(7deg)}30%{transform:rotate(22deg) translateY(-2%)}46%,66%{transform:translate(2%,-3%) rotate(var(--arm-hit))}82%{transform:rotate(-15deg)}}
-@keyframes cage-arm-balance{0%,100%{transform:rotate(4deg)}30%{transform:rotate(-16deg)}46%,66%{transform:rotate(27deg) translateY(-2%)}82%{transform:rotate(12deg)}}
+@keyframes cage-arm-balance{0%,100%{transform:rotate(4deg)}30%{transform:rotate(-16deg)}46%,66%{transform:rotate(18deg) translateY(-2%)}82%{transform:rotate(12deg)}}
 @keyframes cage-swing{0%,100%{transform:rotate(0)}30%{transform:rotate(calc(var(--wind) - 22deg))}46%,66%{transform:rotate(calc(var(--hit) - var(--arm-hit)))}82%{transform:rotate(-5deg)}}
 @keyframes cage-head-aim{0%,100%{transform:rotate(-4deg)}30%{transform:rotate(-8deg) scaleX(.92)}46%,66%{transform:rotate(9deg) scaleX(.9) translateX(1%)}}
 @keyframes cage-arm-block{0%,100%{transform:rotate(7deg)}25%,70%{transform:rotate(-38deg) translateY(-3%)}}
@@ -244,7 +244,7 @@ body{margin:0}button,a{-webkit-tap-highlight-color:transparent}button{cursor:poi
 .cage-stage .fighter-breath{animation:cage-idle 3.2s ease-in-out infinite}
 .cage-stage .fighter-b .fighter-breath{animation-delay:-1.6s}
 .cage-stage .weapon-arm{position:absolute;inset:0;clip-path:none}
-.cage-stage .weapon-arm-image{clip-path:inset(22% 73% 42% 0)}
+.cage-stage .weapon-arm-image{clip-path:inset(20% 72% 40% 0)}
 .cage-stage .weapon-arm .fighter-weapon{animation:none;transform:none;transform-origin:14.3% 51%}
 .cage-stage .weapon-arm .fighter-weapon.swing{animation:cage-swing .95s cubic-bezier(.3,.7,.3,1) .5s both}
 .cage-stage .weapon-arm .fighter-weapon.parry{animation:cage-parry 1s ease-out .65s both}
@@ -252,3 +252,14 @@ body{margin:0}button,a{-webkit-tap-highlight-color:transparent}button{cursor:poi
 @media(prefers-reduced-motion:reduce){.cage-stage .fighter-breath,.cage-stage .weapon-arm .fighter-weapon{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.cage-stage .body-part,.cage-stage .fighter-weapon.parry{animation:none!important;transform:none}}
 @media(prefers-reduced-motion:reduce){.cage-stage .fighter-figure.lunge,.cage-stage .fighter-weapon.swing,.cage-stage .lunge .body-part{animation:none}.cage-stage .fighter-figure.struck,.cage-stage .fighter-figure.guard,.cage-stage .fighter-figure.evade,.cage-stage .impact,.cage-stage .float-text,.cage-stage .fighter-weapon.parry{animation-delay:0s}}
+
+/* Low-health appearance is visual only, scoped to the battle preview. */
+.cage-stage .wounded .fighter-breath{animation:cage-wounded-idle 3.6s ease-in-out infinite;transform-origin:50% 95%}
+.cage-stage .wounded .fighter-parts{filter:brightness(.88) saturate(.85)}
+.wound-marks{position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,transparent 35%,oklch(.39 .15 25 / .8) 40%,transparent 48%) 50% 34%/23% 12% no-repeat,linear-gradient(155deg,transparent 38%,oklch(.42 .17 25 / .9) 42%,transparent 52%) 57% 49%/20% 9% no-repeat}
+.wound-marks i{position:absolute;left:53%;top:37%;width:3px;height:7px;border-radius:60% 60% 70% 70%;background:oklch(.43 .18 25);animation:wound-drip 3.8s ease-in infinite;opacity:0}
+.wound-marks i:nth-child(2){left:58%;top:50%;animation-delay:1.4s;width:2px;height:5px}
+.wound-marks i:nth-child(3){left:48%;top:35%;animation-delay:2.6s;width:2px;height:5px}
+@keyframes cage-wounded-idle{0%,100%{transform:translateY(2px) rotate(calc(var(--dir)*-2deg)) scaleY(.98)}35%{transform:translate(1px,0) rotate(calc(var(--dir)*-2.8deg)) scaleY(.99)}65%{transform:translate(-1px,2px) rotate(calc(var(--dir)*-1.5deg)) scaleY(.98)}}
+@keyframes wound-drip{0%,15%{opacity:0;transform:translateY(0)}25%,65%{opacity:.8}90%,100%{opacity:0;transform:translateY(28px)}}
+@media(prefers-reduced-motion:reduce){.cage-stage .wounded .fighter-breath{animation:none;transform:translateY(2px) rotate(calc(var(--dir)*-2deg)) scaleY(.98)}.wound-marks i{animation:none;opacity:.7}}

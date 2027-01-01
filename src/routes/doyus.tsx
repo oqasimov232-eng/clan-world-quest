@@ -6,6 +6,7 @@ import weaponA from '../assets/fighter-a-weapon.png.asset.json';
 import bodyB from '../assets/fighter-b-body.png.asset.json';
 import weaponB from '../assets/fighter-b-weapon.png.asset.json';
 import cageArena from '../assets/cage-arena.webp.asset.json';
+import { isWounded } from '../lib/battle-appearance';
 
 type Side = 'a' | 'b';
 type Zone = 'head' | 'chest' | 'belt' | 'legs';
@@ -111,6 +112,7 @@ function BattleDemo() {
   }
   function figure(side: Side) {
     const f = fighters[side];
+    const wounded = isWounded(hp[side], MAX_HP);
     const attacking = fx?.attacker === side;
     const targeted = fx !== null && fx.attacker !== side;
     const motion = attacking ? 'lunge' : targeted ? (fx.kind === 'dodge' ? 'evade' : fx.kind === 'block' ? 'guard' : 'struck') : '';
@@ -118,7 +120,7 @@ function BattleDemo() {
     const z = fx ? ZONES[fx.zone] : ZONES.chest;
     const vars = { '--zy': `${z.y}%`, '--hit': `${z.hit}deg`, '--wind': `${z.wind}deg`, '--parry': `${z.parry}deg` } as CSSProperties;
     return (
-      <div className={`fighter fighter-${side}`}>
+      <div className={`fighter fighter-${side}${wounded ? ' wounded' : ''}`} data-testid={`fighter-${side}`} data-wounded={wounded}>
         <div className="fighter-name">{f.name}</div>
         <div className="hp-bar" role="progressbar" aria-label={`${f.name} canı`} aria-valuemin={0} aria-valuemax={MAX_HP} aria-valuenow={hp[side]}>
           <span style={{ width: `${(hp[side] / MAX_HP) * 100}%` }} />
@@ -137,6 +139,7 @@ function BattleDemo() {
                     <img src={f.weapon} alt="" width={140} height={280} className={`fighter-weapon ${weaponMotion}`} data-motion={weaponMotion} />
                   </div>
                 </div>
+                {wounded && <span className="wound-marks" aria-hidden="true"><i /><i /><i /></span>}
               </div>
             </div>
           </div>
