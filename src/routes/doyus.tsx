@@ -124,7 +124,7 @@ function BattleDemo() {
           <span style={{ width: `${(hp[side] / MAX_HP) * 100}%` }} />
         </div>
         <div className="hp-text">{hp[side]} / {MAX_HP}</div>
-        <div className="fighter-body" style={vars}>
+        <div className="fighter-body" style={vars} data-zone={fx?.zone ?? 'chest'}>
           <div key={fx?.id ?? 0} className={`fighter-figure ${motion}`} data-motion={motion}>
             <div className="fighter-breath">
               <div className="fighter-rig">
