@@ -129,11 +129,14 @@ function BattleDemo() {
             <div className="fighter-breath">
               <div className="fighter-rig">
                 <div className="fighter-parts" role="img" aria-label={f.alt}>
-                  {['head', 'torso', 'arm-left', 'arm-right', 'leg-left', 'leg-right'].map((part) => (
+                  {['head', 'torso', 'arm-right', 'leg-left', 'leg-right'].map((part) => (
                     <img key={part} src={f.body} alt="" width={140} height={280} className={`body-part part-${part}`} />
                   ))}
+                  <div className="body-part part-arm-left weapon-arm">
+                    <img src={f.body} alt="" width={140} height={280} className="weapon-arm-image" />
+                    <img src={f.weapon} alt="" width={140} height={280} className={`fighter-weapon ${weaponMotion}`} data-motion={weaponMotion} />
+                  </div>
                 </div>
-                <img src={f.weapon} alt="" width={140} height={280} className={`fighter-weapon ${weaponMotion}`} data-motion={weaponMotion} />
               </div>
             </div>
           </div>

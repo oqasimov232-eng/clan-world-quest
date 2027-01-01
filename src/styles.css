@@ -225,19 +225,30 @@ body{margin:0}button,a{-webkit-tap-highlight-color:transparent}button{cursor:poi
 .cage-stage .fighter-weapon.parry{animation:cage-parry 1s ease-out .65s both}
 .cage-stage .struck .part-torso{animation:cage-torso-recoil .65s ease-out .92s both}
 .cage-stage .struck .part-head{animation:cage-head-recoil .65s ease-out .92s both}
-@keyframes cage-head-look{0%,100%{transform:rotate(-4deg) scaleX(.96)}30%{transform:rotate(5deg) scaleX(.88) translateX(1%)}65%{transform:rotate(-6deg) scaleX(.92) translateX(-1%)}}
-@keyframes cage-arm-ready{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(-10deg)}}
-@keyframes cage-arm-ready-b{0%,100%{transform:rotate(4deg)}50%{transform:rotate(10deg)}}
-@keyframes cage-arm-strike{0%,100%{transform:rotate(-4deg)}30%{transform:rotate(22deg) translateY(-2%)}46%,66%{transform:translate(2%,-3%) rotate(var(--arm-hit))}82%{transform:rotate(-15deg)}}
+@keyframes cage-head-look{0%,100%{transform:translateX(1%) rotate(3deg) skewY(-3deg) scaleX(.94)}50%{transform:translateX(1.5%) rotate(5deg) skewY(-4deg) scaleX(.92)}}
+@keyframes cage-arm-ready{0%,100%{transform:rotate(7deg)}50%{transform:rotate(10deg)}}
+@keyframes cage-arm-ready-b{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(-10deg)}}
+@keyframes cage-arm-strike{0%,100%{transform:rotate(7deg)}30%{transform:rotate(22deg) translateY(-2%)}46%,66%{transform:translate(2%,-3%) rotate(var(--arm-hit))}82%{transform:rotate(-15deg)}}
 @keyframes cage-arm-balance{0%,100%{transform:rotate(4deg)}30%{transform:rotate(-16deg)}46%,66%{transform:rotate(27deg) translateY(-2%)}82%{transform:rotate(12deg)}}
-@keyframes cage-swing{0%,100%{transform:rotate(0)}30%{transform:translate(-4%,-4%) rotate(var(--wind))}46%,66%{transform:translate(var(--reach-x),var(--reach-y)) rotate(var(--hit))}82%{transform:translate(8%,-2%) rotate(-20deg)}}
+@keyframes cage-swing{0%,100%{transform:rotate(0)}30%{transform:rotate(calc(var(--wind) - 22deg))}46%,66%{transform:rotate(calc(var(--hit) - var(--arm-hit)))}82%{transform:rotate(-5deg)}}
 @keyframes cage-head-aim{0%,100%{transform:rotate(-4deg)}30%{transform:rotate(-8deg) scaleX(.92)}46%,66%{transform:rotate(9deg) scaleX(.9) translateX(1%)}}
-@keyframes cage-arm-block{0%,100%{transform:rotate(-4deg)}25%,70%{transform:rotate(-38deg) translateY(-3%)}}
-@keyframes cage-arm-cover{0%,100%{transform:rotate(4deg)}25%,70%{transform:rotate(30deg) translateY(-3%)}}
-@keyframes cage-parry{0%,100%{transform:rotate(0)}25%,70%{transform:translate(16%,-7%) rotate(var(--parry))}}
+@keyframes cage-arm-block{0%,100%{transform:rotate(7deg)}25%,70%{transform:rotate(-38deg) translateY(-3%)}}
+@keyframes cage-arm-cover{0%,100%{transform:rotate(-7deg)}25%,70%{transform:rotate(30deg) translateY(-3%)}}
+@keyframes cage-parry{0%,100%{transform:rotate(0)}25%,70%{transform:rotate(calc(var(--parry) + 38deg))}}
 @keyframes cage-torso-brace{0%,100%{transform:none}25%,70%{transform:rotate(-5deg) scaleY(.97)}}
 @keyframes cage-head-cover{0%,100%{transform:none}25%,70%{transform:rotate(-9deg) translateY(1%)}}
 @keyframes cage-torso-recoil{0%,100%{transform:none}20%{transform:rotate(var(--recoil))}50%{transform:rotate(calc(var(--recoil)*-.4))}}
 @keyframes cage-head-recoil{0%,100%{transform:none}20%{transform:rotate(calc(var(--recoil)*1.5))}55%{transform:rotate(calc(var(--recoil)*-.5))}}
+.cage-stage .fighter-rig{transform:rotate(3deg) skewX(-2deg);transform-origin:50% 90%}
+.cage-stage .fighter-b .fighter-rig{transform:scaleX(-1) rotate(3deg) skewX(-2deg)}
+.cage-stage .fighter-breath{animation:cage-idle 3.2s ease-in-out infinite}
+.cage-stage .fighter-b .fighter-breath{animation-delay:-1.6s}
+.cage-stage .weapon-arm{position:absolute;inset:0;clip-path:none}
+.cage-stage .weapon-arm-image{clip-path:inset(22% 73% 42% 0)}
+.cage-stage .weapon-arm .fighter-weapon{animation:none;transform:none;transform-origin:14.3% 51%}
+.cage-stage .weapon-arm .fighter-weapon.swing{animation:cage-swing .95s cubic-bezier(.3,.7,.3,1) .5s both}
+.cage-stage .weapon-arm .fighter-weapon.parry{animation:cage-parry 1s ease-out .65s both}
+@keyframes cage-idle{0%,100%{transform:translateY(0) rotate(calc(var(--dir)*-.5deg))}50%{transform:translateY(-2px) rotate(calc(var(--dir)*.5deg))}}
+@media(prefers-reduced-motion:reduce){.cage-stage .fighter-breath,.cage-stage .weapon-arm .fighter-weapon{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.cage-stage .body-part,.cage-stage .fighter-weapon.parry{animation:none!important;transform:none}}
 @media(prefers-reduced-motion:reduce){.cage-stage .fighter-figure.lunge,.cage-stage .fighter-weapon.swing,.cage-stage .lunge .body-part{animation:none}.cage-stage .fighter-figure.struck,.cage-stage .fighter-figure.guard,.cage-stage .fighter-figure.evade,.cage-stage .impact,.cage-stage .float-text,.cage-stage .fighter-weapon.parry{animation-delay:0s}}
