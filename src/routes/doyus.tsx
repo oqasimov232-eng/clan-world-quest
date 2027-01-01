@@ -131,7 +131,11 @@ function BattleDemo() {
             <div className="fighter-breath">
               <div className="fighter-rig">
                 <div className="fighter-parts" role="img" aria-label={f.alt}>
-                  {['head', 'torso', 'arm-right', 'leg-left', 'leg-right'].map((part) => (
+                  <div className="body-part part-head fighter-head">
+                    <img src={f.body} alt="" width={140} height={280} />
+                    {wounded && <span className="face-wound" data-testid={`face-wound-${side}`} aria-hidden="true"><i /><i /></span>}
+                  </div>
+                  {['torso', 'arm-right', 'leg-left', 'leg-right'].map((part) => (
                     <img key={part} src={f.body} alt="" width={140} height={280} className={`body-part part-${part}`} />
                   ))}
                   <div className="body-part part-arm-left weapon-arm">
@@ -139,7 +143,6 @@ function BattleDemo() {
                     <img src={f.weapon} alt="" width={140} height={280} className={`fighter-weapon ${weaponMotion}`} data-motion={weaponMotion} />
                   </div>
                 </div>
-                {wounded && <span className="wound-marks" aria-hidden="true"><i /><i /><i /></span>}
               </div>
             </div>
           </div>

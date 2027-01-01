@@ -255,11 +255,10 @@ body{margin:0}button,a{-webkit-tap-highlight-color:transparent}button{cursor:poi
 
 /* Low-health appearance is visual only, scoped to the battle preview. */
 .cage-stage .wounded .fighter-breath{animation:cage-wounded-idle 3.6s ease-in-out infinite;transform-origin:50% 95%}
-.cage-stage .wounded .fighter-parts{filter:brightness(.88) saturate(.85)}
-.wound-marks{position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,transparent 35%,oklch(.39 .15 25 / .8) 40%,transparent 48%) 50% 34%/23% 12% no-repeat,linear-gradient(155deg,transparent 38%,oklch(.42 .17 25 / .9) 42%,transparent 52%) 57% 49%/20% 9% no-repeat}
-.wound-marks i{position:absolute;left:53%;top:37%;width:3px;height:7px;border-radius:60% 60% 70% 70%;background:oklch(.43 .18 25);animation:wound-drip 3.8s ease-in infinite;opacity:0}
-.wound-marks i:nth-child(2){left:58%;top:50%;animation-delay:1.4s;width:2px;height:5px}
-.wound-marks i:nth-child(3){left:48%;top:35%;animation-delay:2.6s;width:2px;height:5px}
+.fighter-head{position:absolute;inset:0}
+.face-wound{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,oklch(.44 .19 25 / .85),oklch(.43 .16 25 / .4) 55%,transparent 78%) 55% 11%/10% 7% no-repeat,linear-gradient(180deg,oklch(.39 .16 25 / .9),oklch(.4 .17 25 / .6),transparent) 55% 15%/1.7% 8% no-repeat}
+.face-wound i{position:absolute;left:54%;top:13%;width:2px;height:4px;border-radius:55% 55% 75% 75%;background:oklch(.42 .18 25);animation:wound-drip 3.8s ease-in infinite;opacity:0}
+.face-wound i:nth-child(2){left:56%;top:14%;animation-delay:1.9s;width:1.5px;height:3px}
 @keyframes cage-wounded-idle{0%,100%{transform:translateY(2px) rotate(calc(var(--dir)*-2deg)) scaleY(.98)}35%{transform:translate(1px,0) rotate(calc(var(--dir)*-2.8deg)) scaleY(.99)}65%{transform:translate(-1px,2px) rotate(calc(var(--dir)*-1.5deg)) scaleY(.98)}}
-@keyframes wound-drip{0%,15%{opacity:0;transform:translateY(0)}25%,65%{opacity:.8}90%,100%{opacity:0;transform:translateY(28px)}}
-@media(prefers-reduced-motion:reduce){.cage-stage .wounded .fighter-breath{animation:none;transform:translateY(2px) rotate(calc(var(--dir)*-2deg)) scaleY(.98)}.wound-marks i{animation:none;opacity:.7}}
+@keyframes wound-drip{0%,15%{opacity:0;transform:translateY(0)}25%,65%{opacity:.8}90%,100%{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){.cage-stage .wounded .fighter-breath{animation:none;transform:translateY(2px) rotate(calc(var(--dir)*-2deg)) scaleY(.98)}.face-wound i{animation:none;opacity:.7}}
