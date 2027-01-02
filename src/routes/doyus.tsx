@@ -1,14 +1,12 @@
 import { createFileRoute, useHydrated } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Swords, RotateCcw, Shield, Volume2, VolumeX, Sparkles } from 'lucide-react';
+import { Swords, RotateCcw, Shield } from 'lucide-react';
 import bodyA from '../assets/fighter-a-body.png.asset.json';
 import weaponA from '../assets/fighter-a-weapon.png.asset.json';
 import bodyB from '../assets/fighter-b-body.png.asset.json';
 import weaponB from '../assets/fighter-b-weapon.png.asset.json';
 import cageArena from '../assets/modern-cage.webp.asset.json';
-import announcer from '../assets/round-announcer.mp3.asset.json';
 import { isWounded } from '../lib/battle-appearance';
-import { BattleSound } from '../lib/battle-sound';
 
 type Side = 'a' | 'b';
 type Zone = 'head' | 'chest' | 'belt' | 'legs';
@@ -61,6 +59,49 @@ function randomZones(count: number): Zone[] {
   return [...ZONE_ORDER].sort(() => Math.random() - 0.5).slice(0, count);
 }
 
+function TorchFlame({ active, side }: { active: boolean; side: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const element = canvas.current;
+    const ctx = element?.getContext('2d');
+    if (!element || !ctx) return;
+    const width = 48, height = 80;
+    const heat = new Float32Array(width * height);
+    const pixels = ctx.createImageData(width, height);
+    let frame = 0, last = 0;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const draw = () => {
+      for (let x = 0; x < width; x++) {
+        const distance = Math.abs(x - width / 2) / (width * .32);
+        heat[(height - 1) * width + x] = Math.max(0, 1 - distance * distance) * (.65 + Math.random() * .35);
+      }
+      for (let y = 0; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          const below = (y + 1) * width + x + Math.floor(Math.random() * 3) - 1;
+          heat[y * width + x] = Math.max(0, ((heat[below] ?? 0) * 2 + (heat[below - 1] ?? 0) + (heat[below + 1] ?? 0)) / 4 - .009 - Math.random() * .012);
+        }
+      }
+      for (let i = 0; i < heat.length; i++) {
+        const value = heat[i] ?? 0, offset = i * 4;
+        pixels.data[offset] = 255;
+        pixels.data[offset + 1] = Math.min(255, value * 390);
+        pixels.data[offset + 2] = Math.max(0, (value - .6) * 600);
+        pixels.data[offset + 3] = Math.min(255, value * 700);
+      }
+      ctx.putImageData(pixels, 0, 0);
+    };
+    // Warm up once so paused/reduced-motion visitors also see a complete flame.
+    for (let i = 0; i < height; i++) draw();
+    const tick = (time: number) => {
+      if (time - last >= 1000 / 24) { last = time; draw(); }
+      frame = requestAnimationFrame(tick);
+    };
+    if (active && !reduced) frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [active, side]);
+  return <canvas ref={canvas} width={48} height={80} className="torch-flame" data-testid={`flame-${side}`} />;
+}
+
 function BattleDemo() {
   const hydrated = useHydrated();
   const [hp, setHp] = useState<Hp>({ a: MAX_HP, b: MAX_HP });
@@ -71,32 +112,18 @@ function BattleDemo() {
   const [log, setLog] = useState<{ id: number; text: string }[]>([]);
   const counter = useRef(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const audio = useRef<BattleSound | null>(null);
-  const [sound, setSound] = useState(false);
-  const [soundNotice, setSoundNotice] = useState('');
-  const [effects, setEffects] = useState(true);
   const [visible, setVisible] = useState(true);
   const [round, setRound] = useState(0);
   useEffect(() => {
     const visibility = () => {
       setVisible(!document.hidden);
-      if (document.hidden) { audio.current?.mute(); setSound(false); }
     };
     document.addEventListener('visibilitychange', visibility);
     return () => {
       timers.current.forEach(clearTimeout);
-      audio.current?.dispose();
       document.removeEventListener('visibilitychange', visibility);
     };
   }, []);
-  async function toggleSound() {
-    if (sound) { audio.current?.mute(); setSound(false); return; }
-    audio.current ??= new BattleSound();
-    setSound(true);
-    setSoundNotice('');
-    try { await audio.current.enable(announcer.url); }
-    catch { audio.current.mute(); setSound(false); setSoundNotice('Səs açılmadı. Yenidən yoxla.'); }
-  }
   const over = hp.a <= 0 || hp.b <= 0;
   const ready = guard.length === GUARD_COUNT;
 
@@ -110,7 +137,6 @@ function BattleDemo() {
     const next = { ...current, [target]: Math.max(0, current[target] - dmg) };
     const event: Fx = { id: ++counter.current, attacker, zone, kind, dmg };
     setFx(event);
-    audio.current?.effect(kind);
     setHp(next);
     setLog((l) => [{ id: event.id, text: describe(event) }, ...l].slice(0, 6));
     return next;
@@ -120,7 +146,6 @@ function BattleDemo() {
     setBusy(true);
     const nextRound = round + 1;
     setRound(nextRound);
-    audio.current?.announce(nextRound);
     const myGuard = guard;
     const after = strike('a', aim, randomZones(GUARD_COUNT), hp);
     timers.current.push(
@@ -141,8 +166,6 @@ function BattleDemo() {
     setLog([]);
     setBusy(false);
     setRound(0);
-    audio.current?.mute();
-    setSound(false);
   }
   function figure(side: Side) {
     const f = fighters[side];
@@ -204,26 +227,17 @@ function BattleDemo() {
           <p>Dəmir qəfəs. Canlı alov. Hər raundda yeni qarşılaşma.</p>
         </section>
         <section className="arena-panel">
-          <div className="arena-toolbar">
-            <span>1 VS 1 · QƏFƏS DÖYÜŞÜ</span>
-            <div>
-              <button type="button" disabled={!hydrated} aria-pressed={effects} onClick={() => setEffects(!effects)}><Sparkles size={15} />Canlı effektlər</button>
-              <button type="button" disabled={!hydrated} aria-pressed={sound} onClick={() => void toggleSound()}>{sound ? <Volume2 size={15} /> : <VolumeX size={15} />}{sound ? 'Səsi bağla' : 'Səsi aç'}</button>
-            </div>
-          </div>
-          {soundNotice && <p role="alert">{soundNotice}</p>}
-          <div className="cage-stage modern-cage" data-effects={effects && visible} role="group" aria-label="Qəfəsdə 1-ə-1 döyüş">
+          <div className="cage-stage modern-cage" data-effects={visible} role="group" aria-label="Qəfəsdə 1-ə-1 döyüş">
             <img className="modern-cage-art" src={cageArena.url} alt="Ay işığında dəmir qəfəs və daş döyüş meydanı" width={960} height={720} fetchPriority="high" />
             <div className="cage-title"><span />RAUND {Math.max(1, round)}<span /></div>
             <div className="cage-atmosphere" aria-hidden="true">
-              {['left', 'right'].map((side) => <div key={side} className={`arena-torch torch-${side}`}><span className="torch-light" /><span className="torch-fire fire-one" /><span className="torch-fire fire-two" /><span className="torch-fire fire-three" /><i className="torch-ember ember-one" /><i className="torch-ember ember-two" /><i className="torch-ember ember-three" /></div>)}
+              {['left', 'right'].map((side) => <div key={side} className={`arena-torch torch-${side}`}><span className="torch-light" /><TorchFlame active={visible} side={side} /><i className="torch-ember ember-one" /><i className="torch-ember ember-two" /><i className="torch-ember ember-three" /></div>)}
               <div className="floor-firelight" />
               <div className="arena-mist" />
             </div>
             <div className="arena">{figure('a')}{figure('b')}</div>
             <div className="modern-cage-front" aria-hidden="true" />
           </div>
-          <p className="arena-audio-note">{sound ? 'Səs açıqdır · raund elanı, zərbə, blok və yayınma' : 'Səsi aç: raund elanlarını və döyüş səslərini eşit.'}</p>
           <div className="arena-status" role="status">
             {hp.b <= 0 ? 'Qələbə! Vampir məğlub oldu.' : hp.a <= 0 ? 'Məğlub oldun.' : (log[0]?.text ?? 'Yerləri seç və zərbə vur.')}
           </div>
