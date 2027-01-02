@@ -4,3 +4,5 @@
 - [ ] Canlı oyunla qoşulma — serverdəki mövcud mükafat və səhifə kodlarının tam məzmununu gözləyir; canlı sayta müdaxilə edilmir.
 
 - [x] Döyüş sınağında qol keçidləri, qövsvari hərəkət və 50%-dən aşağı canda yaralı görünüş yoxlandı.
+
+- [x] Müasir qəfəs, alov/qığılcım, idarə olunan döyüş səsləri və raund elanları sınaqda hazırlandı; mobil görünüş, raund 2/3 və səsin bağlanması yoxlandı.
